@@ -11,6 +11,8 @@
 | 실시간 | WebSocket + STOMP |
 | 개발 도구 | VS Code (Java / Spring Boot Extension Pack, MySQL 확장) |
 
+> 수업 자료를 기준으로 한 주차별 이론 정리는 [학습정리/](학습정리/README.md) 폴더에 따로 있습니다. 이 README는 **이 프로젝트에서 실제로 구현한 풀이**를 중심으로 정리했습니다.
+
 ## 목차
 
 | 주차 | 주제 | 연습문제 |
@@ -295,7 +297,7 @@ private void preventSelfManagement(Member member) {
   | 삭제 | DELETE | `delete()` | `POST /board/{id}/delete` |
 - **연관관계**: 회원 1 : 글 N → `Post`에 `@ManyToOne(fetch = LAZY)` + `@JoinColumn(name = "member_id")`. DB에서는 외래 키(FK)가 된다.
 - **작성자는 서버가 정한다**: `PostForm`에는 작성자 필드가 없고, `Principal`(로그인 정보)로 작성자를 넣는다 → 남의 이름으로 글쓰기 방지.
-- **`save()`의 판단**: id가 null이면 INSERT, 있으면 UPDATE. 조회한 엔티티의 값만 바꿔도 반영되는 **변경 감지(Dirty Checking)**.
+- **`save()`와 변경 감지**: `save()`는 id가 null이면 INSERT, 있으면 UPDATE. 트랜잭션 안에서 조회한 엔티티는 값만 바꿔도 커밋할 때 UPDATE된다 (**변경 감지, Dirty Checking**).
 - **404 / 403 / 500**: 없는 글은 `ResponseStatusException(NOT_FOUND)` → `error/404.html`, 권한 없음은 `AccessDeniedException` → 403.
 - **본인 확인(OWASP A01)**: 버튼을 숨겨도 주소창에 `/board/2/edit`를 직접 치면 남의 글이 수정됐다. 글의 주인은 DB를 봐야 알 수 있어서 URL 규칙이 아니라 **서비스 코드**에서 검사해야 한다.
 
@@ -573,11 +575,11 @@ for (Long id : ids) {
 
 ## 테스트 코드
 
-`src/test`에 주차별 기능을 확인하는 테스트가 있습니다 (H2 사용).
+`src/test`에 주차별 기능을 확인하는 테스트가 있습니다. 테스트는 MySQL 대신 메모리 DB(H2)를 쓰므로 DB 설정 없이 `./mvnw test`로 바로 실행할 수 있습니다.
 
 | 파일 | 확인 내용 |
 | --- | --- |
-| [MemberApiTests.java](src/test/java/com/example/demo/MemberApiTests.java) | 7주차 REST API, 권한, 오류 응답 |
+| [MemberApiTests.java](src/test/java/com/example/demo/MemberApiTests.java) | 6주차 권한(USER·MANAGER·ADMIN), 관리자 본인 보호 / 7주차 REST API, 검색, 오류 응답 |
 | [BoardTests.java](src/test/java/com/example/demo/BoardTests.java) | 9주차 게시판 CRUD, 본인 확인 |
 | [BoardPagingCommentTests.java](src/test/java/com/example/demo/BoardPagingCommentTests.java) | 10주차 페이징, 검색, 댓글 |
 | [EnrollmentUploadTests.java](src/test/java/com/example/demo/EnrollmentUploadTests.java) | 11주차 업로드, 바구니, 트랜잭션 |
@@ -592,4 +594,6 @@ for (Long id : ids) {
    spring.datasource.username=계정
    spring.datasource.password=비밀번호
    ```
-3. `DemoApplication.java` 실행 (또는 `./mvnw spring-boot:run`) 후 `http://localhost:8080` 접속.
+3. `DemoApplication.java`를 실행하고(또는 `./mvnw spring-boot:run`) `http://localhost:8080`에 접속합니다.
+4. 관리자 계정이 필요하면 `/signup`에서 가입한 뒤 [관리자_권한_부여.sql](관리자_권한_부여.sql)로 권한을 ADMIN으로 바꾸고 **다시 로그인**합니다.
+5. 13주차 동시 신청 실험은 [13주차_동시성테스트.sql](13주차_동시성테스트.sql)로 테스트 회원과 모집글을 만든 뒤 `/rush.html`에서 진행합니다.
