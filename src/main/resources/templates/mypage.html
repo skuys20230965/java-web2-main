@@ -91,7 +91,8 @@
                     </li>
                     <li class="d-flex justify-content-between">
                         <a th:href="@{/testdb}">/testdb (회원목록)</a>
-                        <span class="text-muted"><i class="bi-question-circle"></i> 직접 확인</span>
+                        <span sec:authorize="hasAnyRole('ADMIN','MANAGER')" class="text-success"><i class="bi-check-circle"></i> 접근 OK</span>
+                        <span sec:authorize="!hasAnyRole('ADMIN','MANAGER')" class="text-danger"><i class="bi-x-circle"></i> ADMIN·MANAGER 전용</span>
                     </li>
                     <li class="d-flex justify-content-between">
                         <a th:href="@{/admin/members}">/admin/members (회원 관리)</a>

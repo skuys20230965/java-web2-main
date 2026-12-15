@@ -57,6 +57,13 @@ class MemberApiTests {
             mvc.perform(delete("/api/admin/members/" + user.getId()).header("Authorization", basic(username)))
                 .andExpect(status().isForbidden());
         }
+        // 6주차 ② : /testdb 는 ADMIN, MANAGER 만 (USER 403)
+        mvc.perform(get("/testdb").header("Authorization", basic("student1")))
+            .andExpect(status().isForbidden());
+        for (String username : new String[]{"api-admin", "manager1"}) {
+            mvc.perform(get("/testdb").header("Authorization", basic(username)))
+                .andExpect(status().isOk());
+        }
         mvc.perform(get("/api/me").header("Authorization", basic("student1")))
             .andExpect(status().isOk()).andExpect(jsonPath("$.username").value("student1"))
             .andExpect(jsonPath("$.password").doesNotExist());
